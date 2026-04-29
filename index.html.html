@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudentOS Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bebas+Neue&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --white: #f5f0e8;
+    --yellow: #FFE234;
+    --red: #FF3B2F;
+    --blue: #1a1aff;
+    --green: #00C853;
+    --border: 3px solid #0a0a0a;
+    --shadow: 5px 5px 0px #0a0a0a;
+    --shadow-lg: 8px 8px 0px #0a0a0a;
+    --font-mono: 'Space Mono', monospace;
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--white); color: var(--black); font-family: var(--font-body); min-height: 100vh; font-size:14px; }
+  .hidden { display: none !important; }
+  .btn {
+    font-family: var(--font-mono); font-weight: 700; font-size: 12px;
+    border: var(--border); padding: 8px 16px; cursor: pointer;
+    background: var(--yellow); color: var(--black);
+    box-shadow: var(--shadow); transition: all 0.1s;
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+  .btn:hover { transform: translate(-2px,-2px); box-shadow: 7px 7px 0px var(--black); }
+  .btn:active { transform: translate(2px,2px); box-shadow: 3px 3px 0px var(--black); }
+  .btn-red { background: var(--red); color: var(--white); }
+  .btn-blue { background: var(--blue); color: var(--white); }
+  .btn-green { background: var(--green); color: var(--black); }
+  .btn-ghost { background: transparent; }
+  .btn-sm { padding: 5px 10px; font-size: 10px; box-shadow: 3px 3px 0 var(--black); }
+  .btn-sm:hover { box-shadow: 5px 5px 0 var(--black); }
+  .card { border: var(--border); background: var(--white); box-shadow: var(--shadow-lg); padding: 16px; }
+  .tag {
+    display: inline-block; font-family: var(--font-mono); font-size: 10px;
+    border: 2px solid var(--black); padding: 2px 8px;
+    background: var(--yellow); font-weight: 700; text-transform: uppercase;
+  }
+  .tag-green { background: var(--green); }
+  .tag-blue { background: var(--blue); color: var(--white); }
+  .tag-red { background: var(--red); color: var(--white); }
+  input, select, textarea {
+    font-family: var(--font-body); font-size: 13px;
+    border: var(--border); padding: 8px 12px; width: 100%;
+    background: var(--white); outline: none; transition: box-shadow 0.1s;
+  }
+  input:focus, select:focus, textarea:focus { box-shadow: 4px 4px 0 var(--blue); }
+  label { font-family: var(--font-mono); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 4px; }
+  .form-group { margin-bottom: 12px; }
+  .error-msg { font-family: var(--font-mono); font-size: 11px; color: var(--red); margin-top: 4px; }
+  .section-title { font-family: var(--font-display); font-size: 28px; letter-spacing: 2px; border-bottom: 4px solid var(--black); padding-bottom: 6px; margin-bottom: 16px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .stat-box { border: var(--border); padding: 12px; background: var(--yellow); box-shadow: var(--shadow); text-align: center; }
+  .stat-num { font-family: var(--font-display); font-size: 40px; line-height: 1; }
+  .stat-label { font-family: var(--font-mono); font-size: 9px; text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+  .badge-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    border: 2px solid var(--black); padding: 3px 8px;
+    font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+    margin: 2px; background: var(--white); box-shadow: 2px 2px 0 var(--black);
+  }
+  .badge-pill.super { background: var(--yellow); border-width: 3px; }
+  .badge-pill.super::before { content: '⚡'; }
+  .badge-pill.normal::before { content: '🏅'; }
+  nav {
+    border-bottom: var(--border); background: var(--black);
+    padding: 0 16px; display: flex; align-items: center; height: 50px;
+    position: sticky; top: 0; z-index: 100; flex-wrap: wrap;
+  }
+  .nav-logo { font-family: var(--font-display); font-size: 24px; color: var(--yellow); letter-spacing: 3px; margin-right: auto; }
+  .nav-links { display: flex; gap: 2px; align-items: center; flex-wrap: wrap; }
+  .nav-btn {
+    font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+    border: 2px solid transparent; padding: 6px 10px; cursor: pointer;
+    color: var(--white); background: transparent; text-transform: uppercase;
+    transition: all 0.1s; letter-spacing: 1px;
+  }
+  .nav-btn:hover, .nav-btn.active { border-color: var(--yellow); color: var(--yellow); }
+  .nav-user { font-family: var(--font-mono); font-size: 10px; color: var(--yellow); margin-right: 8px; }
+  .page { display: none; min-height: calc(100vh - 50px); }
+  .page.active { display: block; }
+  .page-inner { max-width: 1000px; margin: 0 auto; padding: 24px 16px; }
+  #page-landing { background: var(--black); color: var(--white); display: flex; flex-direction: column; }
+  .landing-hero { padding: 60px 16px; max-width: 1000px; margin: 0 auto; width: 100%; }
+  .landing-title { font-family: var(--font-display); font-size: clamp(50px, 12vw, 100px); line-height: 0.9; letter-spacing: 4px; }
+  .landing-title span { color: var(--yellow); }
+  .landing-sub { font-family: var(--font-mono); font-size: 12px; margin-top: 20px; color: #aaa; max-width: 400px; line-height: 1.6; }
+  .landing-actions { display: flex; gap: 10px; margin-top: 32px; flex-wrap: wrap; }
+  .landing-features { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; border-top: 1px solid #333; margin-top: 40px; }
+  .feature-cell { padding: 20px 16px; border-right: 1px solid #333; }
+  .feature-cell:last-child { border-right: none; }
+  .feature-icon { font-size: 24px; margin-bottom: 10px; }
+  .feature-title { font-family: var(--font-mono); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--yellow); margin-bottom: 6px; }
+  .feature-desc { font-size: 12px; color: #888; line-height: 1.5; }
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--white); border: var(--border); box-shadow: var(--shadow-lg); padding: 24px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; position: relative; }
+  .modal-title { font-family: var(--font-display); font-size: 32px; margin-bottom: 20px; }
+  .modal-close { position: absolute; top: 12px; right: 12px; background: var(--black); color: var(--white); border: none; font-family: var(--font-mono); font-weight: 700; font-size: 12px; padding: 5px 9px; cursor: pointer; }
+  .tab-bar { display: flex; border-bottom: 3px solid var(--black); margin-bottom: 20px; flex-wrap: wrap; }
+  .tab { font-family: var(--font-mono); font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 8px 12px; cursor: pointer; border: none; background: transparent; border-bottom: 4px solid transparent; margin-bottom: -3px; }
+  .tab.active { border-bottom-color: var(--blue); color: var(--blue); }
+  .profile-header { background: var(--black); color: var(--white); padding: 24px; border: var(--border); box-shadow: var(--shadow-lg); margin-bottom: 20px; display: flex; align-items: center; gap: 20px; }
+  .profile-avatar { width: 68px; height: 68px; border: 3px solid var(--yellow); background: var(--yellow); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 34px; color: var(--black); flex-shrink: 0; }
+  .profile-name { font-family: var(--font-display); font-size: 30px; letter-spacing: 2px; }
+  .profile-meta { font-family: var(--font-mono); font-size: 10px; color: #aaa; margin-top: 4px; }
+  .profile-role { display: inline-block; font-family: var(--font-mono); font-size: 9px; font-weight: 700; padding: 3px 10px; background: var(--yellow); color: var(--black); margin-top: 6px; }
+  .lb-row { display: grid; grid-template-columns: 44px 1fr auto auto auto; gap: 12px; align-items: center; border: 2px solid var(--black); padding: 12px 14px; margin-bottom: 5px; background: var(--white); box-shadow: 3px 3px 0 var(--black); transition: all 0.1s; }
+  .lb-row:hover { transform: translateX(-2px); box-shadow: 5px 5px 0 var(--black); }
+  .lb-row.rank-1 { background: var(--yellow); border-width: 3px; }
+  .lb-row.rank-2 { background: #e8e8e8; }
+  .lb-row.rank-3 { background: #ffe4b5; }
+  .lb-rank { font-family: var(--font-display); font-size: 24px; }
+  .lb-name { font-family: var(--font-mono); font-size: 12px; font-weight: 700; }
+  .lb-reg { font-size: 10px; color: #666; font-family: var(--font-mono); }
+  .lb-score { font-family: var(--font-display); font-size: 24px; }
+  .lb-header { display: grid; grid-template-columns: 44px 1fr auto auto auto; gap: 12px; padding: 6px 14px; font-family: var(--font-mono); font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: #666; }
+  .student-table { width: 100%; border-collapse: collapse; font-size:12px; }
+  .student-table th { font-family: var(--font-mono); font-size: 9px; text-transform: uppercase; letter-spacing: 1px; padding: 8px 10px; border: 2px solid var(--black); background: var(--black); color: var(--white); text-align: left; }
+  .student-table td { padding: 8px 10px; border: 1px solid var(--black); }
+  .student-table tr:nth-child(even) td { background: #f0ebe3; }
+  .student-table tr:hover td { background: var(--yellow); }
+  .search-bar { display: flex; gap: 0; margin-bottom: 16px; }
+  .search-bar input { border-right: none; }
+  .assess-card { border: var(--border); padding: 16px; margin-bottom: 10px; box-shadow: var(--shadow); }
+  .assess-card .assess-name { font-family: var(--font-mono); font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+  .assess-card .assess-score { font-family: var(--font-display); font-size: 28px; color: var(--blue); }
+  .success-bar { background: var(--green); border: 2px solid var(--black); padding: 8px 14px; font-family: var(--font-mono); font-size: 11px; font-weight: 700; margin-bottom: 14px; }
+  .empty-state { font-family: var(--font-mono); font-size: 11px; color: #888; padding: 20px; border: 2px dashed #ccc; text-align: center; }
+  /* Badge counter widget */
+  .badge-counter-panel {
+    border: var(--border); background: var(--black); color: var(--white);
+    padding: 20px; box-shadow: var(--shadow-lg); margin-bottom: 20px;
+  }
+  .badge-counter-panel .panel-title {
+    font-family: var(--font-display); font-size: 22px; letter-spacing: 2px;
+    color: var(--yellow); margin-bottom: 16px; border-bottom: 2px solid #333; padding-bottom: 8px;
+  }
+  .counter-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .counter-label { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #aaa; width: 120px; flex-shrink: 0; }
+  .counter-controls { display: flex; align-items: center; gap: 6px; }
+  .counter-btn {
+    width: 36px; height: 36px; border: 2px solid var(--yellow); background: transparent;
+    color: var(--yellow); font-family: var(--font-mono); font-size: 20px; font-weight: 700;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all 0.1s; line-height: 1;
+  }
+  .counter-btn:hover { background: var(--yellow); color: var(--black); transform: scale(1.1); }
+  .counter-btn:active { transform: scale(0.95); }
+  .counter-input {
+    width: 70px; height: 36px; border: 2px solid var(--yellow); background: #1a1a1a;
+    color: var(--white); font-family: var(--font-display); font-size: 26px;
+    text-align: center; padding: 0 4px; outline: none;
+  }
+  .counter-input:focus { border-color: var(--green); box-shadow: 0 0 0 2px rgba(0,200,83,0.3); }
+  .counter-badge-preview { font-size: 18px; margin-left: 4px; }
+  .counter-saved-flash {
+    font-family: var(--font-mono); font-size: 10px; color: var(--green);
+    opacity: 0; transition: opacity 0.3s; margin-left: 8px; font-weight: 700;
+  }
+  .counter-saved-flash.show { opacity: 1; }
+  .live-indicator {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--font-mono); font-size: 10px; color: #555; margin-bottom: 16px;
+  }
+  .live-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--green);
+    animation: pulse-dot 1s infinite;
+  }
+  @keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.8)} }
+
+  @media(max-width:600px){
+    .grid-2,.grid-3{grid-template-columns:1fr;}
+    .landing-features{grid-template-columns:1fr;}
+    .lb-row{grid-template-columns: 36px 1fr auto;}
+    .lb-header{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">STUDENTOS</div>
+  <div class="nav-links">
+    <button class="nav-btn active" onclick="showPage('landing')">Home</button>
+    <button class="nav-btn" onclick="showPage('leaderboard')">Leaderboard</button>
+    <span class="nav-user hidden" id="nav-user"></span>
+    <button class="nav-btn hidden" id="nav-dashboard-btn" onclick="showPage('dashboard')">Dashboard</button>
+    <button class="nav-btn hidden" id="nav-coord-btn" onclick="showPage('coordinator')">Control Room</button>
+    <button class="nav-btn hidden" id="nav-logout-btn" onclick="logout()">Logout</button>
+    <button class="nav-btn" id="nav-login-btn" onclick="openModal('login')">Login</button>
+    <button class="nav-btn" id="nav-register-btn" onclick="openModal('register')">Register</button>
+  </div>
+</nav>
+
+<!-- LANDING -->
+<div id="page-landing" class="page active">
+  <div class="landing-hero">
+    <div class="landing-title">STUDENT<br><span>OS</span><br>PORTAL</div>
+    <p class="landing-sub">A raw, no-nonsense academic hub. Track your progress, earn badges, climb the leaderboard. No fluff.</p>
+    <div class="landing-actions">
+      <button class="btn btn-blue" onclick="openModal('register')">Register Now</button>
+      <button class="btn btn-ghost" style="color:var(--white);border-color:var(--white);" onclick="openModal('login')">Login →</button>
+    </div>
+  </div>
+  <div class="landing-features">
+    <div class="feature-cell">
+      <div class="feature-icon">🏆</div>
+      <div class="feature-title">Leaderboard</div>
+      <div class="feature-desc">3× weighted scoring. Assessments count triple. Compete hard, rank higher.</div>
+    </div>
+    <div class="feature-cell">
+      <div class="feature-icon">⚡</div>
+      <div class="feature-title">Badge System</div>
+      <div class="feature-desc">Earn normal badges and rare super badges. Each milestone tracked.</div>
+    </div>
+    <div class="feature-cell">
+      <div class="feature-icon">🎯</div>
+      <div class="feature-title">Assessments</div>
+      <div class="feature-desc">Log your assessment scores. Self-service, instant updates.</div>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="page-dashboard" class="page">
+  <div class="page-inner">
+    <div class="profile-header">
+      <div class="profile-avatar" id="profile-avatar">?</div>
+      <div>
+        <div class="profile-name" id="profile-name-display">—</div>
+        <div class="profile-meta" id="profile-meta-display">—</div>
+        <span class="profile-role" id="profile-role-display">STUDENT</span>
+      </div>
+    </div>
+    <div class="tab-bar">
+      <button class="tab active" onclick="switchTab(event,'personal')">Personal</button>
+      <button class="tab" onclick="switchTab(event,'academic')">Academic</button>
+      <button class="tab" onclick="switchTab(event,'assessments')">Assessments</button>
+      <button class="tab" onclick="switchTab(event,'badges')">Badges</button>
+    </div>
+    <div id="tab-personal" class="tab-content">
+      <div class="section-title">Personal Info</div>
+      <div class="grid-2">
+        <div class="form-group"><label>Full Name</label><input id="p_name" placeholder="Your full name"></div>
+        <div class="form-group"><label>Register Number</label><input id="p_reg" placeholder="REG2024001"></div>
+        <div class="form-group"><label>Email</label><input id="p_email" disabled></div>
+        <div class="form-group"><label>Phone</label><input id="p_phone" placeholder="+91 XXXXX XXXXX"></div>
+        <div class="form-group"><label>Date of Birth</label><input type="date" id="p_dob"></div>
+        <div class="form-group"><label>Gender</label>
+          <select id="p_gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select>
+        </div>
+      </div>
+      <button class="btn" onclick="savePersonal()">Save Personal Info</button>
+      <div id="personal-success" class="success-bar hidden" style="margin-top:10px;">✅ Personal info saved!</div>
+    </div>
+    <div id="tab-academic" class="tab-content hidden">
+      <div class="section-title">Academic Info</div>
+      <div class="grid-2">
+        <div class="form-group"><label>Department</label>
+          <select id="a_dept">
+            <option value="">Select Department</option>
+            <option>Computer Science</option><option>Mechanical Engineering</option>
+            <option>Electronics</option><option>Civil Engineering</option>
+            <option>Information Technology</option><option>Biotechnology</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Year of Study</label>
+          <select id="a_year"><option value="">Select Year</option><option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option></select>
+        </div>
+        <div class="form-group"><label>Section</label><input id="a_section" placeholder="A / B / C"></div>
+        <div class="form-group"><label>CGPA</label><input type="number" step="0.01" min="0" max="10" id="a_cgpa" placeholder="8.5"></div>
+        <div class="form-group"><label>Mentor Name</label><input id="a_mentor" placeholder="Prof. Name"></div>
+        <div class="form-group"><label>Batch</label><input id="a_batch" placeholder="2022-2026"></div>
+      </div>
+      <button class="btn" onclick="saveAcademic()">Save Academic Info</button>
+      <div id="academic-success" class="success-bar hidden" style="margin-top:10px;">✅ Academic info saved!</div>
+    </div>
+    <div id="tab-assessments" class="tab-content hidden">
+      <div class="section-title">Assessments</div>
+      <div class="card" style="margin-bottom:16px;">
+        <div style="font-family:var(--font-mono);font-size:11px;font-weight:700;margin-bottom:10px;text-transform:uppercase;">Add New Assessment</div>
+        <div class="grid-2">
+          <div class="form-group"><label>Assessment Name</label><input id="new_assess_name" placeholder="e.g. Mid-Sem Exam"></div>
+          <div class="form-group"><label>Score (out of 100)</label><input type="number" id="new_assess_score" min="0" max="100" placeholder="85"></div>
+        </div>
+        <div class="form-group"><label>Date</label><input type="date" id="new_assess_date"></div>
+        <button class="btn btn-green" onclick="addAssessment()">+ Add Assessment</button>
+      </div>
+      <div id="assessments-list"></div>
+    </div>
+    <div id="tab-badges" class="tab-content hidden">
+      <div class="section-title">Badges</div>
+
+      <!-- QUICK COUNT EDITOR -->
+      <div class="badge-counter-panel">
+        <div class="panel-title">⚡ QUICK COUNT UPDATE</div>
+        <div class="live-indicator"><span class="live-dot"></span> LIVE — updates every second</div>
+
+        <div class="counter-row">
+          <div class="counter-label">Normal Badges 🏅</div>
+          <div class="counter-controls">
+            <button class="counter-btn" onclick="adjustBadgeCount('badges',-1)">−</button>
+            <input class="counter-input" type="number" id="badge-count-input" min="0" value="0" oninput="setBadgeCountFromInput('badges')">
+            <button class="counter-btn" onclick="adjustBadgeCount('badges',1)">+</button>
+          </div>
+          <span class="counter-saved-flash" id="badge-flash">✓ SAVED</span>
+        </div>
+
+        <div class="counter-row">
+          <div class="counter-label">Super Badges ⚡</div>
+          <div class="counter-controls">
+            <button class="counter-btn" onclick="adjustBadgeCount('super_badges',-1)">−</button>
+            <input class="counter-input" type="number" id="super-badge-count-input" min="0" value="0" oninput="setBadgeCountFromInput('super_badges')">
+            <button class="counter-btn" onclick="adjustBadgeCount('super_badges',1)">+</button>
+          </div>
+          <span class="counter-saved-flash" id="super-badge-flash">✓ SAVED</span>
+        </div>
+
+        <div style="font-family:var(--font-mono);font-size:10px;color:#555;margin-top:8px;">
+          Tip: Use +/− buttons or type a number directly. Changes save instantly and reflect everywhere.
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:20px;">
+        <div class="stat-box"><div class="stat-num" id="total-badges-count">0</div><div class="stat-label">Total Badges</div></div>
+        <div class="stat-box" style="background:var(--yellow);"><div class="stat-num" id="super-badges-count">0</div><div class="stat-label">Super Badges ⚡</div></div>
+        <div class="stat-box" style="background:var(--blue);color:var(--white);"><div class="stat-num" id="assess-count">0</div><div class="stat-label">Assessments</div></div>
+      </div>
+      <div class="card" style="margin-bottom:16px;">
+        <div style="font-family:var(--font-mono);font-size:11px;font-weight:700;margin-bottom:10px;text-transform:uppercase;">Add Named Badge</div>
+        <div class="grid-2">
+          <div class="form-group"><label>Badge Name</label><input id="new_badge_name" placeholder="e.g. Hackathon Winner"></div>
+          <div class="form-group"><label>Type</label>
+            <select id="new_badge_type"><option value="normal">Normal Badge 🏅</option><option value="super">Super Badge ⚡</option></select>
+          </div>
+        </div>
+        <button class="btn btn-green" onclick="addBadge()">+ Add Named Badge</button>
+      </div>
+      <div class="section-title" style="font-size:18px;">Normal Badges</div>
+      <div id="normal-badges-list" style="margin-bottom:20px;"></div>
+      <div class="section-title" style="font-size:18px;">Super Badges ⚡</div>
+      <div id="super-badges-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LEADERBOARD -->
+<div id="page-leaderboard" class="page">
+  <div class="page-inner">
+    <div class="section-title" style="font-size:40px;">LEADERBOARD</div>
+    <p style="font-family:var(--font-mono);font-size:11px;color:#666;margin-bottom:20px;">Score = (Avg Assessment × 3) + Badges + (Super Badges × 5)</p>
+    <div class="lb-header">
+      <span>#</span><span>Student</span><span style="text-align:right">Badges</span><span style="text-align:right">Super</span><span style="text-align:right">Score</span>
+    </div>
+    <div id="leaderboard-list"></div>
+  </div>
+</div>
+
+<!-- COORDINATOR -->
+<div id="page-coordinator" class="page">
+  <div class="page-inner">
+    <div class="section-title" style="font-size:40px;">CONTROL ROOM</div>
+    <div class="tag tag-red" style="margin-bottom:16px;">COORDINATOR ACCESS</div>
+    <div class="grid-3" style="margin-bottom:24px;">
+      <div class="stat-box"><div class="stat-num" id="coord-total-students">0</div><div class="stat-label">Total Students</div></div>
+      <div class="stat-box" style="background:var(--blue);color:var(--white);"><div class="stat-num" id="coord-total-badges">0</div><div class="stat-label">Badges Awarded</div></div>
+      <div class="stat-box" style="background:var(--red);color:var(--white);"><div class="stat-num" id="coord-total-assess">0</div><div class="stat-label">Assessments Logged</div></div>
+    </div>
+    <div class="search-bar">
+      <input id="student-search" placeholder="Search by name, register number, or email..." oninput="searchStudents()">
+      <button class="btn">Search</button>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="student-table">
+        <thead>
+          <tr>
+            <th>#</th><th>Name</th><th>Register No.</th><th>Email</th>
+            <th>Dept</th><th>Year</th><th>Badges</th><th>Super</th><th>Assess</th><th>Score</th>
+          </tr>
+        </thead>
+        <tbody id="student-table-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="modal-overlay" id="modal-login">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('login')">✕</button>
+    <div class="modal-title">LOGIN</div>
+    <div id="login-error" class="error-msg hidden" style="margin-bottom:10px;font-size:12px;background:var(--red);color:white;padding:7px 12px;"></div>
+    <div class="form-group"><label>Email</label><input type="email" id="login-email" placeholder="your@email.com"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="login-pass" placeholder="••••••••"></div>
+    <button class="btn btn-blue" style="width:100%" onclick="doLogin()">Login →</button>
+    <p style="font-family:var(--font-mono);font-size:10px;margin-top:14px;color:#666;">No account? <a href="#" onclick="closeModal('login');openModal('register')" style="color:var(--blue);">Register here</a></p>
+  </div>
+</div>
+
+<!-- REGISTER MODAL -->
+<div class="modal-overlay" id="modal-register">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('register')">✕</button>
+    <div class="modal-title">REGISTER</div>
+    <div id="register-error" class="error-msg hidden" style="margin-bottom:10px;font-size:12px;background:var(--red);color:white;padding:7px 12px;"></div>
+    <div class="form-group"><label>Full Name</label><input id="reg-name" placeholder="Your full name"></div>
+    <div class="form-group"><label>Register Number</label><input id="reg-regnum" placeholder="REG2024001"></div>
+    <div class="form-group"><label>Email</label><input type="email" id="reg-email" placeholder="your@email.com"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="reg-pass" placeholder="Min 6 characters"></div>
+    <div class="form-group"><label>Confirm Password</label><input type="password" id="reg-pass2" placeholder="Repeat password"></div>
+    <button class="btn btn-blue" style="width:100%" onclick="doRegister()">Create Account →</button>
+    <p style="font-family:var(--font-mono);font-size:10px;margin-top:14px;color:#666;">Already registered? <a href="#" onclick="closeModal('register');openModal('login')" style="color:var(--blue);">Login</a></p>
+  </div>
+</div>
+
+<!-- STUDENT DETAIL MODAL -->
+<div class="modal-overlay" id="modal-student-detail">
+  <div class="modal" style="max-width:560px;">
+    <button class="modal-close" onclick="closeModal('student-detail')">✕</button>
+    <div class="modal-title" id="detail-name">Student</div>
+    <div id="detail-body"></div>
+  </div>
+</div>
+
+<script>
+const COORDINATOR_EMAILS = ['abinatarajan08@gmail.com', 'abulhaziq733@gmail.com'];
+const COORD_DEFAULT_PASS = 'Coord@2026';
+
+// Use in-memory storage (localStorage not available in artifact)
+let memUsers = [];
+let memDB = {};
+
+function getUsers() { return memUsers; }
+function saveUsers(u) { memUsers = u; }
+function getDB() { return memDB; }
+function saveDB(db) { memDB = db; }
+
+(function seedCoordinators() {
+  COORDINATOR_EMAILS.forEach(email => {
+    if (!memUsers.find(u => u.email === email)) {
+      memUsers.push({ email, password: COORD_DEFAULT_PASS, role: 'coordinator', name: email.split('@')[0] });
+    }
+    if (!memDB[email]) {
+      memDB[email] = { email, role: 'coordinator', name: email.split('@')[0], personal: {}, academic: {}, assessments: [], badges: [], super_badges: [] };
+    }
+  });
+})();
+
+let currentUser = null;
+
+function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  const user = getUsers().find(u => u.email === email && u.password === pass);
+  if (!user) { showError('login-error', 'Invalid email or password'); return; }
+  currentUser = user;
+  closeModal('login');
+  onLogin();
+}
+
+function doRegister() {
+  const name = document.getElementById('reg-name').value.trim();
+  const regnum = document.getElementById('reg-regnum').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const pass = document.getElementById('reg-pass').value;
+  const pass2 = document.getElementById('reg-pass2').value;
+  if (!name || !email || !pass) { showError('register-error', 'All fields required'); return; }
+  if (pass !== pass2) { showError('register-error', 'Passwords do not match'); return; }
+  if (pass.length < 6) { showError('register-error', 'Password min 6 characters'); return; }
+  let users = getUsers();
+  if (users.find(u => u.email === email)) { showError('register-error', 'Email already registered'); return; }
+  const role = COORDINATOR_EMAILS.includes(email) ? 'coordinator' : 'student';
+  const newUser = { email, password: pass, role, name };
+  users.push(newUser);
+  saveUsers(users);
+  let db = getDB();
+  db[email] = { email, role, name, personal: { name, reg: regnum }, academic: {}, assessments: [], badges: [], super_badges: [] };
+  saveDB(db);
+  currentUser = newUser;
+  closeModal('register');
+  onLogin();
+}
+
+function logout() {
+  stopLiveSync();
+  currentUser = null;
+  ['nav-user','nav-logout-btn','nav-dashboard-btn','nav-coord-btn'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  ['nav-login-btn','nav-register-btn'].forEach(id => document.getElementById(id).classList.remove('hidden'));
+  showPage('landing');
+}
+
+function onLogin() {
+  const db = getDB();
+  const profile = db[currentUser.email] || {};
+  const displayName = profile.personal?.name || currentUser.name;
+  document.getElementById('nav-user').textContent = '👤 ' + displayName;
+  document.getElementById('nav-user').classList.remove('hidden');
+  document.getElementById('nav-logout-btn').classList.remove('hidden');
+  document.getElementById('nav-login-btn').classList.add('hidden');
+  document.getElementById('nav-register-btn').classList.add('hidden');
+  startLiveSync();
+  if (currentUser.role === 'coordinator') {
+    document.getElementById('nav-coord-btn').classList.remove('hidden');
+    loadCoordinatorPage();
+    showPage('coordinator');
+  } else {
+    document.getElementById('nav-dashboard-btn').classList.remove('hidden');
+    loadDashboard();
+    showPage('dashboard');
+  }
+}
+
+function loadDashboard() {
+  const db = getDB();
+  const profile = db[currentUser.email] || {};
+  const name = profile.personal?.name || currentUser.name || 'Student';
+  document.getElementById('profile-avatar').textContent = name[0]?.toUpperCase() || '?';
+  document.getElementById('profile-name-display').textContent = name;
+  document.getElementById('profile-meta-display').textContent = (profile.personal?.reg || '—') + ' · ' + currentUser.email;
+  document.getElementById('profile-role-display').textContent = currentUser.role.toUpperCase();
+  document.getElementById('p_name').value = profile.personal?.name || '';
+  document.getElementById('p_reg').value = profile.personal?.reg || '';
+  document.getElementById('p_email').value = currentUser.email;
+  document.getElementById('p_phone').value = profile.personal?.phone || '';
+  document.getElementById('p_dob').value = profile.personal?.dob || '';
+  document.getElementById('p_gender').value = profile.personal?.gender || '';
+  document.getElementById('a_dept').value = profile.academic?.dept || '';
+  document.getElementById('a_year').value = profile.academic?.year || '';
+  document.getElementById('a_section').value = profile.academic?.section || '';
+  document.getElementById('a_cgpa').value = profile.academic?.cgpa || '';
+  document.getElementById('a_mentor').value = profile.academic?.mentor || '';
+  document.getElementById('a_batch').value = profile.academic?.batch || '';
+  renderAssessments();
+  renderBadges();
+}
+
+function savePersonal() {
+  let db = getDB();
+  if (!db[currentUser.email]) db[currentUser.email] = {};
+  db[currentUser.email].personal = {
+    name: document.getElementById('p_name').value,
+    reg: document.getElementById('p_reg').value,
+    email: currentUser.email,
+    phone: document.getElementById('p_phone').value,
+    dob: document.getElementById('p_dob').value,
+    gender: document.getElementById('p_gender').value,
+  };
+  saveDB(db);
+  const name = db[currentUser.email].personal.name;
+  document.getElementById('profile-name-display').textContent = name || currentUser.name;
+  document.getElementById('profile-avatar').textContent = (name || 'S')[0].toUpperCase();
+  document.getElementById('nav-user').textContent = '👤 ' + (name || currentUser.name);
+  document.getElementById('profile-meta-display').textContent = (db[currentUser.email].personal.reg || '—') + ' · ' + currentUser.email;
+  flashSuccess('personal-success');
+}
+
+function saveAcademic() {
+  let db = getDB();
+  if (!db[currentUser.email]) db[currentUser.email] = {};
+  db[currentUser.email].academic = {
+    dept: document.getElementById('a_dept').value,
+    year: document.getElementById('a_year').value,
+    section: document.getElementById('a_section').value,
+    cgpa: document.getElementById('a_cgpa').value,
+    mentor: document.getElementById('a_mentor').value,
+    batch: document.getElementById('a_batch').value,
+  };
+  saveDB(db);
+  flashSuccess('academic-success');
+}
+
+function addAssessment() {
+  const name = document.getElementById('new_assess_name').value.trim();
+  const score = parseInt(document.getElementById('new_assess_score').value);
+  const date = document.getElementById('new_assess_date').value;
+  if (!name || isNaN(score)) { alert('Enter assessment name and score'); return; }
+  let db = getDB();
+  if (!db[currentUser.email]) db[currentUser.email] = {};
+  if (!db[currentUser.email].assessments) db[currentUser.email].assessments = [];
+  db[currentUser.email].assessments.push({ name, score: Math.min(100, Math.max(0, score)), date });
+  saveDB(db);
+  document.getElementById('new_assess_name').value = '';
+  document.getElementById('new_assess_score').value = '';
+  document.getElementById('new_assess_date').value = '';
+  renderAssessments();
+  renderBadges();
+}
+
+function removeAssessment(idx) {
+  let db = getDB();
+  db[currentUser.email].assessments.splice(idx, 1);
+  saveDB(db);
+  renderAssessments();
+  renderBadges();
+}
+
+function renderAssessments() {
+  const db = getDB();
+  const assessments = (db[currentUser.email] || {}).assessments || [];
+  const el = document.getElementById('assessments-list');
+  el.innerHTML = assessments.length === 0
+    ? '<div class="empty-state">No assessments yet. Add one above.</div>'
+    : assessments.map((a, i) => `
+        <div class="assess-card">
+          <div class="assess-name">${a.name} <span class="tag" style="float:right">${a.date || '—'}</span></div>
+          <div class="assess-score">${a.score}<span style="font-size:14px;font-family:var(--font-mono)">/100</span></div>
+          <button class="btn btn-red btn-sm" style="margin-top:6px" onclick="removeAssessment(${i})">Remove</button>
+        </div>`).join('');
+}
+
+function addBadge() {
+  const name = document.getElementById('new_badge_name').value.trim();
+  const type = document.getElementById('new_badge_type').value;
+  if (!name) { alert('Enter badge name'); return; }
+  let db = getDB();
+  if (!db[currentUser.email]) db[currentUser.email] = {};
+  const key = type === 'super' ? 'super_badges' : 'badges';
+  if (!db[currentUser.email][key]) db[currentUser.email][key] = [];
+  db[currentUser.email][key].push(name);
+  saveDB(db);
+  document.getElementById('new_badge_name').value = '';
+  renderBadges();
+}
+
+function removeBadge(type, idx) {
+  let db = getDB();
+  const key = type === 'super' ? 'super_badges' : 'badges';
+  db[currentUser.email][key].splice(idx, 1);
+  saveDB(db);
+  renderBadges();
+}
+
+// ── Badge Count: Quick Counter ──────────────────────────────────────────────
+
+let _liveInterval = null;
+let _counterFocused = false; // don't overwrite input while user is typing
+
+function adjustBadgeCount(key, delta) {
+  if (!currentUser) return;
+  let db = getDB();
+  if (!db[currentUser.email]) db[currentUser.email] = {};
+  const arr = db[currentUser.email][key] || [];
+  const current = arr.length;
+  const next = Math.max(0, current + delta);
+  // pad with auto-named entries or truncate
+  _setCountForKey(db, key, current, next);
+  saveDB(db);
+  renderBadges();
+  _flashSaved(key === 'badges' ? 'badge-flash' : 'super-badge-flash');
+}
+
+function setBadgeCountFromInput(key) {
+  if (!currentUser) return;
+  const inputId = key === 'badges' ? 'badge-count-input' : 'super-badge-count-input';
+  const raw = parseInt(document.getElementById(inputId).value);
+  if (isNaN(raw) || raw < 0) return;
+  const next = Math.max(0, raw);
+  let db = getDB();
+  if (!db[currentUser.email]) db[currentUser.email] = {};
+  const current = (db[currentUser.email][key] || []).length;
+  _setCountForKey(db, key, current, next);
+  saveDB(db);
+  // update stat boxes without rewriting the input (user is typing)
+  const profile = db[currentUser.email] || {};
+  document.getElementById('total-badges-count').textContent = (profile.badges || []).length;
+  document.getElementById('super-badges-count').textContent = (profile.super_badges || []).length;
+  _flashSaved(key === 'badges' ? 'badge-flash' : 'super-badge-flash');
+  // refresh badge pills list without touching counter inputs
+  _renderBadgePills(profile);
+}
+
+function _setCountForKey(db, key, current, next) {
+  if (!db[currentUser.email][key]) db[currentUser.email][key] = [];
+  const arr = db[currentUser.email][key];
+  if (next > current) {
+    const label = key === 'super_badges' ? 'Super Badge' : 'Badge';
+    for (let i = current + 1; i <= next; i++) arr.push(label + ' #' + i);
+  } else {
+    arr.splice(next);
+  }
+}
+
+function _flashSaved(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 1500);
+}
+
+function _renderBadgePills(profile) {
+  const badges = profile.badges || [];
+  const super_badges = profile.super_badges || [];
+  const normalEl = document.getElementById('normal-badges-list');
+  const superEl = document.getElementById('super-badges-list');
+  if (normalEl) normalEl.innerHTML = badges.length === 0
+    ? '<div class="empty-state">No normal badges yet.</div>'
+    : badges.map((b, i) => `<span class="badge-pill normal">${b} <button onclick="removeBadge('normal',${i})" style="background:none;border:none;cursor:pointer;font-size:10px;margin-left:2px;">✕</button></span>`).join('');
+  if (superEl) superEl.innerHTML = super_badges.length === 0
+    ? '<div class="empty-state">No super badges yet.</div>'
+    : super_badges.map((b, i) => `<span class="badge-pill super">${b} <button onclick="removeBadge('super',${i})" style="background:none;border:none;cursor:pointer;font-size:10px;margin-left:2px;">✕</button></span>`).join('');
+}
+
+// ── 1-second live refresh ────────────────────────────────────────────────────
+function startLiveSync() {
+  if (_liveInterval) clearInterval(_liveInterval);
+  _liveInterval = setInterval(() => {
+    if (!currentUser) return;
+    // Only refresh display values, never stomp the inputs while user focuses them
+    const db = getDB();
+    const profile = db[currentUser.email] || {};
+    const bLen = (profile.badges || []).length;
+    const sbLen = (profile.super_badges || []).length;
+    const aLen = (profile.assessments || []).length;
+    // Update stat boxes
+    const tbEl = document.getElementById('total-badges-count');
+    const sbEl = document.getElementById('super-badges-count');
+    const acEl = document.getElementById('assess-count');
+    if (tbEl) tbEl.textContent = bLen;
+    if (sbEl) sbEl.textContent = sbLen;
+    if (acEl) acEl.textContent = aLen;
+    // Update counter inputs only if not focused
+    const bInput = document.getElementById('badge-count-input');
+    const sbInput = document.getElementById('super-badge-count-input');
+    if (bInput && document.activeElement !== bInput) bInput.value = bLen;
+    if (sbInput && document.activeElement !== sbInput) sbInput.value = sbLen;
+  }, 1000);
+}
+
+function stopLiveSync() {
+  if (_liveInterval) { clearInterval(_liveInterval); _liveInterval = null; }
+}
+
+// ── Original renderBadges (now also syncs counter inputs) ────────────────────
+
+function renderBadges() {
+  const db = getDB();
+  const profile = db[currentUser.email] || {};
+  const badges = profile.badges || [];
+  const super_badges = profile.super_badges || [];
+  const assessments = profile.assessments || [];
+  document.getElementById('total-badges-count').textContent = badges.length;
+  document.getElementById('super-badges-count').textContent = super_badges.length;
+  document.getElementById('assess-count').textContent = assessments.length;
+  // sync counter inputs
+  const bInput = document.getElementById('badge-count-input');
+  const sbInput = document.getElementById('super-badge-count-input');
+  if (bInput && document.activeElement !== bInput) bInput.value = badges.length;
+  if (sbInput && document.activeElement !== sbInput) sbInput.value = super_badges.length;
+  _renderBadgePills(profile);
+}
+
+function calcScore(profile) {
+  const assessments = profile.assessments || [];
+  const badges = profile.badges || [];
+  const super_badges = profile.super_badges || [];
+  const avg = assessments.length ? assessments.reduce((s, a) => s + a.score, 0) / assessments.length : 0;
+  return Math.round((avg * 3) + badges.length + (super_badges.length * 5));
+}
+
+function loadLeaderboard() {
+  const db = getDB();
+  const students = getUsers().filter(u => u.role === 'student').map(u => {
+    const p = db[u.email] || {};
+    return {
+      name: p.personal?.name || u.name || u.email,
+      reg: p.personal?.reg || '—',
+      email: u.email,
+      badges: (p.badges || []).length,
+      super_badges: (p.super_badges || []).length,
+      score: calcScore(p)
+    };
+  }).sort((a, b) => b.score - a.score);
+
+  const el = document.getElementById('leaderboard-list');
+  if (students.length === 0) {
+    el.innerHTML = '<div class="empty-state" style="margin-top:14px;">No students registered yet. Be the first!</div>';
+    return;
+  }
+  el.innerHTML = students.map((s, i) => {
+    const rankClass = i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : '';
+    const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '';
+    return `<div class="lb-row ${rankClass}">
+      <div class="lb-rank">${medal || '#' + (i + 1)}</div>
+      <div><div class="lb-name">${s.name}</div><div class="lb-reg">${s.reg} · ${s.email}</div></div>
+      <div style="text-align:right"><span class="tag">${s.badges}🏅</span></div>
+      <div style="text-align:right"><span class="tag tag-blue">${s.super_badges}⚡</span></div>
+      <div class="lb-score" style="text-align:right">${s.score}</div>
+    </div>`;
+  }).join('');
+}
+
+function loadCoordinatorPage() {
+  const db = getDB();
+  const students = getUsers().filter(u => u.role === 'student');
+  let totalBadges = 0, totalAssess = 0;
+  students.forEach(u => {
+    const p = db[u.email] || {};
+    totalBadges += (p.badges || []).length + (p.super_badges || []).length;
+    totalAssess += (p.assessments || []).length;
+  });
+  document.getElementById('coord-total-students').textContent = students.length;
+  document.getElementById('coord-total-badges').textContent = totalBadges;
+  document.getElementById('coord-total-assess').textContent = totalAssess;
+  renderStudentTable(students);
+}
+
+function renderStudentTable(students) {
+  const db = getDB();
+  const tbody = document.getElementById('student-table-body');
+  if (students.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:20px;font-family:var(--font-mono);color:#888;">No students registered yet.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = students.map((u, i) => {
+    const p = db[u.email] || {};
+    return `<tr onclick="viewStudent('${u.email}')" style="cursor:pointer">
+      <td><b>${i + 1}</b></td>
+      <td><b>${p.personal?.name || u.name || '—'}</b></td>
+      <td style="font-family:var(--font-mono);font-size:10px">${p.personal?.reg || '—'}</td>
+      <td style="font-family:var(--font-mono);font-size:10px">${u.email}</td>
+      <td>${p.academic?.dept || '—'}</td>
+      <td>${p.academic?.year || '—'}</td>
+      <td><span class="tag">${(p.badges || []).length}</span></td>
+      <td><span class="tag tag-blue">${(p.super_badges || []).length}⚡</span></td>
+      <td><span class="tag tag-green">${(p.assessments || []).length}</span></td>
+      <td><b>${calcScore(p)}</b></td>
+    </tr>`;
+  }).join('');
+}
+
+function searchStudents() {
+  const q = document.getElementById('student-search').value.toLowerCase();
+  const db = getDB();
+  const students = getUsers().filter(u => u.role === 'student').filter(u => {
+    const p = db[u.email] || {};
+    return (p.personal?.name || '').toLowerCase().includes(q)
+      || (p.personal?.reg || '').toLowerCase().includes(q)
+      || u.email.toLowerCase().includes(q);
+  });
+  renderStudentTable(students);
+}
+
+function viewStudent(email) {
+  const db = getDB();
+  const p = db[email] || {};
+  const badges = p.badges || [];
+  const super_badges = p.super_badges || [];
+  const assessments = p.assessments || [];
+  document.getElementById('detail-name').textContent = p.personal?.name || email;
+  document.getElementById('detail-body').innerHTML = `
+    <div class="grid-2" style="margin-bottom:14px">
+      <div><span class="tag">Register No.</span><div style="font-family:var(--font-mono);margin-top:4px">${p.personal?.reg || '—'}</div></div>
+      <div><span class="tag">Email</span><div style="font-family:var(--font-mono);font-size:11px;margin-top:4px">${email}</div></div>
+      <div><span class="tag">Department</span><div style="margin-top:4px">${p.academic?.dept || '—'}</div></div>
+      <div><span class="tag">Year</span><div style="margin-top:4px">${p.academic?.year || '—'}</div></div>
+    </div>
+    <div class="grid-3" style="margin-bottom:14px">
+      <div class="stat-box" style="padding:10px"><div class="stat-num" style="font-size:28px">${badges.length}</div><div class="stat-label">Badges</div></div>
+      <div class="stat-box" style="padding:10px;background:var(--yellow)"><div class="stat-num" style="font-size:28px">${super_badges.length}</div><div class="stat-label">Super ⚡</div></div>
+      <div class="stat-box" style="padding:10px;background:var(--blue);color:white"><div class="stat-num" style="font-size:28px">${assessments.length}</div><div class="stat-label">Assessments</div></div>
+    </div>
+    <div style="font-family:var(--font-mono);font-size:10px;margin-bottom:10px;text-transform:uppercase;font-weight:700">
+      Score: <span style="font-size:22px;font-family:var(--font-display)">${calcScore(p)}</span>
+    </div>
+    ${badges.length ? `<div style="margin-bottom:10px"><b style="font-family:var(--font-mono);font-size:10px">BADGES:</b><br>${badges.map(b => `<span class="badge-pill normal">${b}</span>`).join('')}</div>` : ''}
+    ${super_badges.length ? `<div style="margin-bottom:10px"><b style="font-family:var(--font-mono);font-size:10px">SUPER BADGES:</b><br>${super_badges.map(b => `<span class="badge-pill super">${b}</span>`).join('')}</div>` : ''}
+    ${assessments.length ? `<div><b style="font-family:var(--font-mono);font-size:10px">ASSESSMENTS:</b><br>${assessments.map(a => `<div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;border-bottom:1px solid #eee;padding:4px 0"><span>${a.name}</span><b>${a.score}/100</b></div>`).join('')}</div>` : ''}
+  `;
+  openModal('student-detail');
+}
+
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (page === 'leaderboard') loadLeaderboard();
+}
+
+function openModal(name) { document.getElementById('modal-' + name).classList.add('open'); }
+function closeModal(name) {
+  document.getElementById('modal-' + name).classList.remove('open');
+  const errEl = document.getElementById(name + '-error');
+  if (errEl) errEl.classList.add('hidden');
+}
+
+function switchTab(event, name) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+  document.getElementById('tab-' + name).classList.remove('hidden');
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  if (name === 'badges') renderBadges();
+  if (name === 'assessments') renderAssessments();
+}
+
+function showError(id, msg) {
+  const el = document.getElementById(id);
+  if (el) { el.textContent = msg; el.classList.remove('hidden'); }
+}
+
+function flashSuccess(id) {
+  const el = document.getElementById(id);
+  el.classList.remove('hidden');
+  setTimeout(() => el.classList.add('hidden'), 3000);
+}
+
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) closeModal(overlay.id.replace('modal-', ''));
+  });
+});
+</script>
+</body>
+</html>
