@@ -371,10 +371,15 @@
   <div class="page-inner">
     <div class="section-title" style="font-size:40px;">CONTROL ROOM</div>
     <div class="tag tag-red" style="margin-bottom:16px;">COORDINATOR ACCESS</div>
-    <div class="grid-3" style="margin-bottom:24px;">
+    <div class="grid-3" style="margin-bottom:12px;">
       <div class="stat-box"><div class="stat-num" id="coord-total-students">0</div><div class="stat-label">Total Students</div></div>
-      <div class="stat-box" style="background:var(--blue);color:var(--white);"><div class="stat-num" id="coord-total-badges">0</div><div class="stat-label">Badges Awarded</div></div>
+      <div class="stat-box" style="background:var(--blue);color:var(--white);"><div class="stat-num" id="coord-total-badges">0</div><div class="stat-label">Normal Badges 🏅</div></div>
+      <div class="stat-box" style="background:var(--yellow);"><div class="stat-num" id="coord-total-super">0</div><div class="stat-label">Super Badges ⚡</div></div>
+    </div>
+    <div class="grid-3" style="margin-bottom:24px;">
       <div class="stat-box" style="background:var(--red);color:var(--white);"><div class="stat-num" id="coord-total-assess">0</div><div class="stat-label">Assessments Logged</div></div>
+      <div class="stat-box" style="background:var(--green);"><div class="stat-num" id="coord-total-score">0</div><div class="stat-label">Combined Score</div></div>
+      <div class="stat-box" style="background:var(--black);color:var(--white);font-size:12px;"><div class="stat-num" style="font-size:18px;" id="coord-last-update">—</div><div class="stat-label">Last Update</div></div>
     </div>
     <div class="search-bar">
       <input id="student-search" placeholder="Search by name, register number, or email..." oninput="searchStudents()">
@@ -436,24 +441,37 @@
 const COORDINATOR_EMAILS = ['abinatarajan08@gmail.com', 'abulhaziq733@gmail.com'];
 const COORD_DEFAULT_PASS = 'Coord@2026';
 
-// Use in-memory storage (localStorage not available in artifact)
-let memUsers = [];
-let memDB = {};
-
-function getUsers() { return memUsers; }
-function saveUsers(u) { memUsers = u; }
-function getDB() { return memDB; }
-function saveDB(db) { memDB = db; }
+// Persistent localStorage storage
+function getUsers() {
+  try { return JSON.parse(localStorage.getItem('sos_users') || '[]'); } catch(e) { return []; }
+}
+function saveUsers(u) {
+  localStorage.setItem('sos_users', JSON.stringify(u));
+  localStorage.setItem('sos_last_update', Date.now());
+}
+function getDB() {
+  try { return JSON.parse(localStorage.getItem('sos_db') || '{}'); } catch(e) { return {}; }
+}
+function saveDB(db) {
+  localStorage.setItem('sos_db', JSON.stringify(db));
+  localStorage.setItem('sos_last_update', Date.now());
+}
 
 (function seedCoordinators() {
+  let users = getUsers();
+  let db = getDB();
+  let changed = false;
   COORDINATOR_EMAILS.forEach(email => {
-    if (!memUsers.find(u => u.email === email)) {
-      memUsers.push({ email, password: COORD_DEFAULT_PASS, role: 'coordinator', name: email.split('@')[0] });
+    if (!users.find(u => u.email === email)) {
+      users.push({ email, password: COORD_DEFAULT_PASS, role: 'coordinator', name: email.split('@')[0] });
+      changed = true;
     }
-    if (!memDB[email]) {
-      memDB[email] = { email, role: 'coordinator', name: email.split('@')[0], personal: {}, academic: {}, assessments: [], badges: [], super_badges: [] };
+    if (!db[email]) {
+      db[email] = { email, role: 'coordinator', name: email.split('@')[0], personal: {}, academic: {}, assessments: [], badges: [], super_badges: [] };
+      changed = true;
     }
   });
+  if (changed) { saveUsers(users); saveDB(db); }
 })();
 
 let currentUser = null;
@@ -544,6 +562,12 @@ function loadDashboard() {
   renderBadges();
 }
 
+function _refreshAllDisplays() {
+  if (document.getElementById('page-leaderboard').classList.contains('active')) loadLeaderboard();
+  if (currentUser && currentUser.role === 'coordinator' &&
+      document.getElementById('page-coordinator').classList.contains('active')) loadCoordinatorPage();
+}
+
 function savePersonal() {
   let db = getDB();
   if (!db[currentUser.email]) db[currentUser.email] = {};
@@ -562,6 +586,7 @@ function savePersonal() {
   document.getElementById('nav-user').textContent = '👤 ' + (name || currentUser.name);
   document.getElementById('profile-meta-display').textContent = (db[currentUser.email].personal.reg || '—') + ' · ' + currentUser.email;
   flashSuccess('personal-success');
+  _refreshAllDisplays();
 }
 
 function saveAcademic() {
@@ -577,6 +602,7 @@ function saveAcademic() {
   };
   saveDB(db);
   flashSuccess('academic-success');
+  _refreshAllDisplays();
 }
 
 function addAssessment() {
@@ -594,6 +620,7 @@ function addAssessment() {
   document.getElementById('new_assess_date').value = '';
   renderAssessments();
   renderBadges();
+  _refreshAllDisplays();
 }
 
 function removeAssessment(idx) {
@@ -602,6 +629,7 @@ function removeAssessment(idx) {
   saveDB(db);
   renderAssessments();
   renderBadges();
+  _refreshAllDisplays();
 }
 
 function renderAssessments() {
@@ -630,6 +658,7 @@ function addBadge() {
   saveDB(db);
   document.getElementById('new_badge_name').value = '';
   renderBadges();
+  _refreshAllDisplays();
 }
 
 function removeBadge(type, idx) {
@@ -638,6 +667,7 @@ function removeBadge(type, idx) {
   db[currentUser.email][key].splice(idx, 1);
   saveDB(db);
   renderBadges();
+  _refreshAllDisplays();
 }
 
 // ── Badge Count: Quick Counter ──────────────────────────────────────────────
@@ -656,6 +686,7 @@ function adjustBadgeCount(key, delta) {
   _setCountForKey(db, key, current, next);
   saveDB(db);
   renderBadges();
+  _refreshAllDisplays();
   _flashSaved(key === 'badges' ? 'badge-flash' : 'super-badge-flash');
 }
 
@@ -716,24 +747,33 @@ function startLiveSync() {
   if (_liveInterval) clearInterval(_liveInterval);
   _liveInterval = setInterval(() => {
     if (!currentUser) return;
-    // Only refresh display values, never stomp the inputs while user focuses them
-    const db = getDB();
-    const profile = db[currentUser.email] || {};
-    const bLen = (profile.badges || []).length;
-    const sbLen = (profile.super_badges || []).length;
-    const aLen = (profile.assessments || []).length;
-    // Update stat boxes
-    const tbEl = document.getElementById('total-badges-count');
-    const sbEl = document.getElementById('super-badges-count');
-    const acEl = document.getElementById('assess-count');
-    if (tbEl) tbEl.textContent = bLen;
-    if (sbEl) sbEl.textContent = sbLen;
-    if (acEl) acEl.textContent = aLen;
-    // Update counter inputs only if not focused
-    const bInput = document.getElementById('badge-count-input');
-    const sbInput = document.getElementById('super-badge-count-input');
-    if (bInput && document.activeElement !== bInput) bInput.value = bLen;
-    if (sbInput && document.activeElement !== sbInput) sbInput.value = sbLen;
+    if (currentUser.role === 'coordinator') {
+      // Refresh coordinator page live
+      if (document.getElementById('page-coordinator').classList.contains('active')) {
+        loadCoordinatorPage();
+      }
+    } else {
+      // Student: refresh stat boxes + counter inputs
+      const db = getDB();
+      const profile = db[currentUser.email] || {};
+      const bLen = (profile.badges || []).length;
+      const sbLen = (profile.super_badges || []).length;
+      const aLen = (profile.assessments || []).length;
+      const tbEl = document.getElementById('total-badges-count');
+      const sbEl = document.getElementById('super-badges-count');
+      const acEl = document.getElementById('assess-count');
+      if (tbEl) tbEl.textContent = bLen;
+      if (sbEl) sbEl.textContent = sbLen;
+      if (acEl) acEl.textContent = aLen;
+      const bInput = document.getElementById('badge-count-input');
+      const sbInput = document.getElementById('super-badge-count-input');
+      if (bInput && document.activeElement !== bInput) bInput.value = bLen;
+      if (sbInput && document.activeElement !== sbInput) sbInput.value = sbLen;
+    }
+    // Refresh leaderboard if visible
+    if (document.getElementById('page-leaderboard').classList.contains('active')) {
+      loadLeaderboard();
+    }
   }, 1000);
 }
 
@@ -803,15 +843,26 @@ function loadLeaderboard() {
 function loadCoordinatorPage() {
   const db = getDB();
   const students = getUsers().filter(u => u.role === 'student');
-  let totalBadges = 0, totalAssess = 0;
+  let totalBadges = 0, totalSuper = 0, totalAssess = 0, totalScore = 0;
   students.forEach(u => {
     const p = db[u.email] || {};
-    totalBadges += (p.badges || []).length + (p.super_badges || []).length;
+    totalBadges += (p.badges || []).length;
+    totalSuper += (p.super_badges || []).length;
     totalAssess += (p.assessments || []).length;
+    totalScore += calcScore(p);
   });
   document.getElementById('coord-total-students').textContent = students.length;
   document.getElementById('coord-total-badges').textContent = totalBadges;
+  document.getElementById('coord-total-super').textContent = totalSuper;
   document.getElementById('coord-total-assess').textContent = totalAssess;
+  document.getElementById('coord-total-score').textContent = totalScore;
+  // last update time
+  const ts = localStorage.getItem('sos_last_update');
+  if (ts) {
+    const d = new Date(parseInt(ts));
+    document.getElementById('coord-last-update').textContent =
+      d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+  }
   renderStudentTable(students);
 }
 
@@ -885,6 +936,7 @@ function showPage(page) {
   document.getElementById('page-' + page).classList.add('active');
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
   if (page === 'leaderboard') loadLeaderboard();
+  if (page === 'coordinator') loadCoordinatorPage();
 }
 
 function openModal(name) { document.getElementById('modal-' + name).classList.add('open'); }
